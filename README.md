@@ -37,9 +37,28 @@ Each line at each stop gets one sensor. Its value is the number of minutes until
 
 ## Dashboard
 
-Replace the sensor names below with your own. They depend on the stop's name and on your Home Assistant language, for example `sensor.acasa_tramvai_7` in Romanian.
+### Departure board
 
-A tile for one line, light enough for a wall display:
+The integration comes with its own card, so there is nothing else to install.
+Edit a dashboard, choose **Add card**, search for **STB departures** and pick a stop.
+The card shows the next vehicles of all the lines you follow at that stop, and it follows along when you change them.
+Tap a row to open its sensor.
+
+If the card is missing from the list right after an install or update, reload the page in your browser.
+
+In YAML:
+
+```yaml
+type: custom:stb-departures-card
+device: 0123456789abcdef0123456789abcdef # The stop. The card editor fills this in.
+title: Acasă # Optional. The stop's name is used by default.
+rows: 4
+show_time: true
+```
+
+### One line
+
+A plain tile works too. Sensor names depend on the stop's name and on your Home Assistant language, so replace this one with your own:
 
 ```yaml
 type: tile
@@ -47,26 +66,6 @@ entity: sensor.acasa_tram_7
 state_content:
   - state
   - destination
-```
-
-A departure board for a whole stop:
-
-```yaml
-type: markdown
-title: Acasă
-content: >
-  {% set lines = ['sensor.acasa_tram_7', 'sensor.acasa_bus_381'] %}
-  {% set ns = namespace(rows=[]) %}
-  {% for id in lines %}
-  {% for a in state_attr(id, 'next_arrivals') or [] %}
-  {% set ns.rows = ns.rows + [dict(a, line=state_attr(id, 'line'))] %}
-  {% endfor %}
-  {% endfor %}
-  {% for a in (ns.rows | sort(attribute='minutes'))[:6] %}
-  **{{ a.line }}** {{ a.destination }}: {{ a.minutes }} min<br>
-  {% else %}
-  Nimic în următoarele minute
-  {% endfor %}
 ```
 
 ## Tests

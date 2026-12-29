@@ -1,13 +1,21 @@
 """Live STB arrivals for Home Assistant."""
 
+from pathlib import Path
+
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .const import (
     CONF_LINES,
     CONF_STOP_ID,
+    DOMAIN,
     SUBENTRY_TYPE_STOP,
     TIMETABLE_CHECK_INTERVAL,
 )
@@ -21,6 +29,21 @@ from .coordinator import (
 )
 
 PLATFORMS = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+CARD_URL = f"/{DOMAIN}/stb-departures-card.js"
+CARD_PATH = Path(__file__).parent / "www" / "stb-departures-card.js"
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Make the departure board card available on every dashboard."""
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(CARD_URL, str(CARD_PATH), cache_headers=True)]
+    )
+    # Browsers keep the file for a month, so the address changes with each version.
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{CARD_URL}?v={integration.version}")
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: StbConfigEntry) -> bool:

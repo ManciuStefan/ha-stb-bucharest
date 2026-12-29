@@ -5,6 +5,10 @@
     "@ManciuStefan"
   ],
   "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
   "documentation": "https://github.com/ManciuStefan/ha-stb-bucharest",
   "integration_type": "service",
   "iot_class": "cloud_polling",
@@ -13,5 +17,5 @@
     "gtfs-realtime-bindings==3.0.0"
   ],
   "single_config_entry": true,
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

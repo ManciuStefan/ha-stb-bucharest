@@ -4,6 +4,7 @@ from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
+from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
 from homeassistant.config_entries import (
     SOURCE_USER,
     ConfigEntryState,
@@ -19,6 +20,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.stb_bucuresti.const import (
     DOMAIN,
@@ -293,3 +295,18 @@ async def test_old_plain_names_gain_the_direction_once(
     hass.config_entries.async_update_subentry(entry, subentry, title="Eroii Revolutiei")
     await hass.async_block_till_done(wait_background_tasks=True)
     assert entry.subentries[subentry.subentry_id].title == "Eroii Revolutiei"
+
+
+async def test_departure_board_card_is_loaded_on_dashboards(
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    mock_server(aioclient_mock)
+    await setup(hass, stop())
+    [url] = [url for url in hass.data[DATA_EXTRA_MODULE_URL].urls if DOMAIN in url]
+    assert url.startswith("/stb_bucuresti/stb-departures-card.js?v=")
+    response = await (await hass_client_no_auth()).get(url)
+    assert response.status == 200
+    assert "javascript" in response.headers["Content-Type"]
+    assert 'const CARD = "stb-departures-card"' in await response.text()
