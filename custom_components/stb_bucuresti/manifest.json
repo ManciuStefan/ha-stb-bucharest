@@ -1,6 +1,9 @@
 {
   "domain": "stb_bucuresti",
   "name": "STB București",
+  "categories": [
+    "vehicles_transport.public_transport"
+  ],
   "codeowners": [
     "@ManciuStefan"
   ],
@@ -17,5 +20,5 @@
     "gtfs-realtime-bindings==3.0.0"
   ],
   "single_config_entry": true,
-  "version": "0.2.0"
+  "version": "0.2.1"
 }

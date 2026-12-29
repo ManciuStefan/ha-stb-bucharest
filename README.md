@@ -3,11 +3,15 @@
 Shows how many minutes are left until the next STB bus, tram or trolleybus reaches the stops you choose.
 The arrivals are live, from the public feed of the Bucharest transport authority (TPBI). No account or key is needed.
 
+<!-- ha-marketplace:exclude-start -->
 ## Install
 
-In the Marketplace (formerly HACS), add `https://github.com/ManciuStefan/ha-stb-bucharest` as a custom repository of type "Integration". Install **STB București**, then restart Home Assistant.
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ManciuStefan&repository=ha-stb-bucharest&category=integration)
+
+Use the button above, or add `https://github.com/ManciuStefan/ha-stb-bucharest` to the Marketplace (formerly HACS) as a custom repository of type "Integration". Install **STB București**, then restart Home Assistant.
 
 To install it by hand instead, copy `custom_components/stb_bucuresti` into the `custom_components` folder of your Home Assistant configuration, then restart. Create that folder if it does not exist.
+<!-- ha-marketplace:exclude-end -->
 
 ## Set up
 
@@ -80,3 +84,7 @@ The tests need Python 3.14.
 pip install pytest-homeassistant-custom-component gtfs-realtime-bindings
 pytest
 ```
+
+## License
+
+[MIT](LICENSE). This is a community project, not affiliated with STB or TPBI.
