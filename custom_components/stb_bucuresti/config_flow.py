@@ -33,6 +33,7 @@ class StbConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add the integration. There is nothing to fill in: stops are added after."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -101,7 +102,7 @@ class StopFlow(ConfigSubentryFlow):
         if user_input is not None:
             if user_input[CONF_LINES]:
                 return self.async_create_entry(
-                    title=user_input[CONF_NAME],
+                    title=self._title(user_input),
                     data={
                         CONF_STOP_ID: self._stop_id,
                         CONF_LINES: user_input[CONF_LINES],
@@ -110,12 +111,13 @@ class StopFlow(ConfigSubentryFlow):
                 )
             errors[CONF_LINES] = "no_lines"
 
-        name = self._timetable.stops[self._stop_id].name
         return self.async_show_form(
             step_id="lines",
-            data_schema=self._lines_schema(name, []),
+            data_schema=self._lines_schema(None, []),
             errors=errors,
-            description_placeholders={"stop": name},
+            description_placeholders={
+                "stop": self._timetable.stops[self._stop_id].name
+            },
         )
 
     async def async_step_reconfigure(
@@ -134,19 +136,33 @@ class StopFlow(ConfigSubentryFlow):
                 return self.async_update_and_abort(
                     entry,
                     subentry,
-                    title=user_input[CONF_NAME],
+                    title=self._title(user_input),
                     data_updates={CONF_LINES: user_input[CONF_LINES]},
                 )
             errors[CONF_LINES] = "no_lines"
 
+        # A name made from the lines is left blank, so that it follows the new lines.
+        lines = subentry.data[CONF_LINES]
+        automatic = (
+            self._stop_id in self._timetable.stops
+            and subentry.title == self._timetable.stop_title(self._stop_id, lines)
+        )
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=self._lines_schema(subentry.title, subentry.data[CONF_LINES]),
+            data_schema=self._lines_schema(
+                None if automatic else subentry.title, lines
+            ),
             errors=errors,
             description_placeholders={"stop": subentry.title},
         )
 
-    def _lines_schema(self, name: str, selected: list[str]) -> vol.Schema:
+    def _title(self, user_input: dict[str, Any]) -> str:
+        """Return the name typed by the user, or the stop and its direction."""
+        return user_input.get(CONF_NAME, "").strip() or self._timetable.stop_title(
+            self._stop_id, user_input[CONF_LINES]
+        )
+
+    def _lines_schema(self, name: str | None, selected: list[str]) -> vol.Schema:
         timetable = self._timetable
         served = timetable.lines_at(self._stop_id)
         options = [
@@ -165,7 +181,9 @@ class StopFlow(ConfigSubentryFlow):
                         options=options, multiple=True, mode=SelectSelectorMode.LIST
                     )
                 ),
-                vol.Required(CONF_NAME, default=name): TextSelector(),
+                vol.Optional(
+                    CONF_NAME, description={"suggested_value": name}
+                ): TextSelector(),
             }
         )
 

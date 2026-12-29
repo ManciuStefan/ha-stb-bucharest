@@ -11,6 +11,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -235,3 +236,60 @@ async def test_unchanged_timetable_is_not_read_again(
     assert entry.runtime_data.timetable is before
     request = next(c for c in aioclient_mock.mock_calls if str(c[1]) == TIMETABLE_URL)
     assert request[3]["If-None-Match"] == '"one"'
+
+
+async def test_stop_is_named_after_its_direction(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_server(aioclient_mock)
+    entry = await setup(hass)
+    flows = hass.config_entries.subentries
+    for stop_id in ("B", "B2"):
+        result = await flows.async_init(
+            (entry.entry_id, "stop"), context={"source": SOURCE_USER}
+        )
+        await flows.async_configure(result["flow_id"], {"stop_id": stop_id})
+        await flows.async_configure(result["flow_id"], {"lines": ["57"]})
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert [s.title for s in entry.subentries.values()] == [
+        "Eroii Revolutiei → Progresul",
+        "Eroii Revolutiei → Piata Unirii",
+    ]
+    assert hass.states.get("sensor.eroii_revolutiei_progresul_tram_7").state == "4"
+    assert hass.states.get("sensor.eroii_revolutiei_piata_unirii_tram_7").state == "1"
+
+    # An automatic name follows the lines.
+    subentry_id = next(iter(entry.subentries))
+    result = await entry.start_subentry_reconfigure_flow(hass, subentry_id)
+    await flows.async_configure(result["flow_id"], {"lines": ["184"]})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.subentries[subentry_id].title == "Eroii Revolutiei → Clabucet"
+
+
+async def test_old_plain_names_gain_the_direction_once(
+    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_server(aioclient_mock)
+    plain = stop("B", ("57",)) | {"title": "Eroii Revolutiei"}
+    # The sensor that version 0.1.0 made keeps its ID, so dashboards keep working.
+    er.async_get(hass).async_get_or_create(
+        "sensor", DOMAIN, "B_57", suggested_object_id="eroii_revolutiei_tram_7"
+    )
+    entry = await setup(hass, plain, stop("B2", ("57",)))
+    assert [s.title for s in entry.subentries.values()] == [
+        "Eroii Revolutiei → Progresul",
+        "Acasa",
+    ]
+    subentry = next(iter(entry.subentries.values()))
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
+    assert {device.name for device in devices} == {
+        "Eroii Revolutiei → Progresul",
+        "Acasa",
+    }
+
+    assert hass.states.get("sensor.eroii_revolutiei_tram_7").state == "4"
+
+    # Someone who then chooses the plain name keeps it.
+    hass.config_entries.async_update_subentry(entry, subentry, title="Eroii Revolutiei")
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.subentries[subentry.subentry_id].title == "Eroii Revolutiei"

@@ -34,6 +34,19 @@ def test_survives_the_cache() -> None:
     assert Timetable.from_dict(json.loads(json.dumps(timetable.as_dict()))) == timetable
 
 
+def test_title_says_where_the_chosen_lines_go() -> None:
+    timetable = parse_timetable(make_timetable(), None)
+    assert timetable.stop_title("B", ["57"]) == "Eroii Revolutiei → Progresul"
+    assert timetable.stop_title("B2", ["57"]) == "Eroii Revolutiei → Piata Unirii"
+    both = timetable.stop_title("B", ["184", "57"])
+    assert both == "Eroii Revolutiei → Progresul / Clabucet"
+    timetable.stops["B"].patterns.append("57/x")
+    timetable.lines["58"] = Line("8", "tram")
+    timetable.stops["B"].patterns.append("58/0")
+    timetable.destinations |= {"57/x": "Depou", "58/0": "Zetari"}
+    assert timetable.stop_title("B", ["57", "58", "184"]).endswith("Zetari +1")
+
+
 def test_night_lines_come_last() -> None:
     timetable = parse_timetable(make_timetable(), None)
     timetable.lines["57"] = Line("N101", "bus")

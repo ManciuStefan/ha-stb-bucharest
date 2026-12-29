@@ -26,12 +26,12 @@
         "lines": {
           "title": "{stop}",
           "data": { "lines": "Lines", "name": "Name" },
-          "data_description": { "name": "Used for the device and its sensors." }
+          "data_description": { "name": "Leave empty to use the stop and its direction, such as Eroii Revolutiei → Progresul." }
         },
         "reconfigure": {
           "title": "{stop}",
           "data": { "lines": "Lines", "name": "Name" },
-          "data_description": { "name": "Used for the device and its sensors." }
+          "data_description": { "name": "Leave empty to use the stop and its direction, such as Eroii Revolutiei → Progresul." }
         }
       },
       "error": {

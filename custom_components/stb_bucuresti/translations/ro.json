@@ -26,12 +26,12 @@
         "lines": {
           "title": "{stop}",
           "data": { "lines": "Linii", "name": "Nume" },
-          "data_description": { "name": "Folosit pentru dispozitiv și senzorii lui." }
+          "data_description": { "name": "Lasă gol ca să folosești stația și direcția, de exemplu Eroii Revolutiei → Progresul." }
         },
         "reconfigure": {
           "title": "{stop}",
           "data": { "lines": "Linii", "name": "Nume" },
-          "data_description": { "name": "Folosit pentru dispozitiv și senzorii lui." }
+          "data_description": { "name": "Lasă gol ca să folosești stația și direcția, de exemplu Eroii Revolutiei → Progresul." }
         }
       },
       "error": {

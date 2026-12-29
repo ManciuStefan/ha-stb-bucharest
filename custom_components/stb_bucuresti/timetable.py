@@ -5,6 +5,7 @@ read once and reduced to a small index that Home Assistant can cache.
 """
 
 from collections import Counter, defaultdict
+from collections.abc import Collection
 import csv
 from dataclasses import asdict, dataclass
 import io
@@ -20,6 +21,8 @@ VEHICLE_TYPES = {
     "11": "trolleybus",
     "800": "trolleybus",
 }
+
+MAX_DESTINATIONS_IN_TITLE = 2
 
 
 def pattern_of(trip_id: str, route_id: str) -> str:
@@ -82,6 +85,24 @@ class Timetable:
                 if destination not in destinations:
                     destinations.append(destination)
         return dict(sorted(result.items(), key=lambda item: self._sort_key(item[0])))
+
+    def stop_title(self, stop_id: str, route_ids: Collection[str]) -> str:
+        """Name a stop by where the chosen lines go, such as "Eroii → Progresul".
+
+        The two sides of a street share a name, so the name alone is not enough.
+        """
+        served = self.lines_at(stop_id)
+        destinations = list(
+            dict.fromkeys(
+                served[route_id][0] for route_id in served if route_id in route_ids
+            )
+        )
+        title = self.stops[stop_id].name
+        if destinations:
+            title += f" → {' / '.join(destinations[:MAX_DESTINATIONS_IN_TITLE])}"
+        if (more := len(destinations) - MAX_DESTINATIONS_IN_TITLE) > 0:
+            title += f" +{more}"
+        return title
 
     def _sort_key(self, route_id: str) -> tuple[bool, int, str]:
         """Order by number, with the night lines and special lines last."""

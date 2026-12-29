@@ -15,7 +15,7 @@ To install it by hand instead, copy `custom_components/stb_bucuresti` into the `
 2. On the integration's page, choose **Add stop**.
 3. Pick the stop. The ones nearest to your home come first, and you can search by name, street or line.
    Each side of the street is its own stop, so check the destinations.
-4. Tick the lines you want and give the stop a name.
+4. Tick the lines you want. The stop is named after its direction, such as "Eroii Revolutiei → Progresul", unless you type a name of your own.
 
 To change the lines or the name later, use **Change stop** in the stop's menu.
 
