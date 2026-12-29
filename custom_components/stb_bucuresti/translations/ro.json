@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "STB București",
+        "description": "Arată când vine următorul autobuz, tramvai sau troleibuz. După acest pas, folosește **Adaugă stație** ca să alegi stațiile."
+      }
+    },
+    "error": {
+      "cannot_connect": "Orarul TPBI nu poate fi descărcat. Încearcă din nou mai târziu."
+    }
+  },
+  "config_subentries": {
+    "stop": {
+      "entry_type": "Stație",
+      "initiate_flow": {
+        "user": "Adaugă stație",
+        "reconfigure": "Modifică stația"
+      },
+      "step": {
+        "user": {
+          "title": "Alege o stație",
+          "description": "Stațiile cele mai apropiate de casă apar primele. Scrie ca să cauți după nume, stradă sau linie. Fiecare parte a străzii este o stație separată, așa că verifică destinațiile.",
+          "data": { "stop_id": "Stație" }
+        },
+        "lines": {
+          "title": "{stop}",
+          "data": { "lines": "Linii", "name": "Nume" },
+          "data_description": { "name": "Folosit pentru dispozitiv și senzorii lui." }
+        },
+        "reconfigure": {
+          "title": "{stop}",
+          "data": { "lines": "Linii", "name": "Nume" },
+          "data_description": { "name": "Folosit pentru dispozitiv și senzorii lui." }
+        }
+      },
+      "error": {
+        "no_lines": "Alege cel puțin o linie."
+      },
+      "abort": {
+        "already_configured": "Stația este deja adăugată. Modifică-i liniile.",
+        "not_loaded": "Integrarea nu rulează. Verifică starea ei, apoi încearcă din nou."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bus": { "name": "Autobuz {line}" },
+      "tram": { "name": "Tramvai {line}" },
+      "trolleybus": { "name": "Troleibuz {line}" }
+    }
+  }
+}

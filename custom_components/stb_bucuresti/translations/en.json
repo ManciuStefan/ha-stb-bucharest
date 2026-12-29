@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "STB București",
+        "description": "Shows when the next bus, tram or trolleybus arrives. After this step, use **Add stop** to choose your stops."
+      }
+    },
+    "error": {
+      "cannot_connect": "The TPBI timetable cannot be downloaded. Try again later."
+    }
+  },
+  "config_subentries": {
+    "stop": {
+      "entry_type": "Stop",
+      "initiate_flow": {
+        "user": "Add stop",
+        "reconfigure": "Change stop"
+      },
+      "step": {
+        "user": {
+          "title": "Choose a stop",
+          "description": "The stops nearest to your home come first. Type to search by name, street or line. Each side of the street is its own stop, so check the destinations.",
+          "data": { "stop_id": "Stop" }
+        },
+        "lines": {
+          "title": "{stop}",
+          "data": { "lines": "Lines", "name": "Name" },
+          "data_description": { "name": "Used for the device and its sensors." }
+        },
+        "reconfigure": {
+          "title": "{stop}",
+          "data": { "lines": "Lines", "name": "Name" },
+          "data_description": { "name": "Used for the device and its sensors." }
+        }
+      },
+      "error": {
+        "no_lines": "Choose at least one line."
+      },
+      "abort": {
+        "already_configured": "This stop is already added. Change its lines instead.",
+        "not_loaded": "The integration is not running. Check its status, then try again."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "bus": { "name": "Bus {line}" },
+      "tram": { "name": "Tram {line}" },
+      "trolleybus": { "name": "Trolleybus {line}" }
+    }
+  }
+}

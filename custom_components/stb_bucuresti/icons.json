@@ -1,0 +1,9 @@
+{
+  "entity": {
+    "sensor": {
+      "bus": { "default": "mdi:bus-clock" },
+      "tram": { "default": "mdi:tram" },
+      "trolleybus": { "default": "mdi:bus-electric" }
+    }
+  }
+}
