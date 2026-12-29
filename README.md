@@ -39,10 +39,14 @@ Each line at each stop gets one sensor. Its value is the number of minutes until
 
 ### Departure board
 
+![Departure boards for two stops, in the light theme](https://raw.githubusercontent.com/ManciuStefan/ha-stb-bucharest/main/images/departure-board-light.png)
+
+![The same departure boards in the dark theme](https://raw.githubusercontent.com/ManciuStefan/ha-stb-bucharest/main/images/departure-board-dark.png)
+
 The integration comes with its own card, so there is nothing else to install.
 Edit a dashboard, choose **Add card**, search for **STB departures** and pick a stop.
 The card shows the next vehicles of all the lines you follow at that stop, and it follows along when you change them.
-Tap a row to open its sensor.
+Vehicles due within five minutes are highlighted. Tap a row to open its sensor.
 
 If the card is missing from the list right after an install or update, reload the page in your browser.
 
